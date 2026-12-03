@@ -15,11 +15,20 @@ h3{font-size:15px;font-weight:500}
 .cap{color:#6B6B70;font-size:12px}
 .muted{color:#8A8A90;font-size:12px}
 .card{background:#FFF;border:1px solid #E5E5EA;border-radius:24px;padding:20px 24px}
-.metric{background:#FFF;border:1px solid #E5E5EA;border-radius:16px;padding:16px 20px}
-.metric .l{color:#6B6B70;font-size:12px}
-.metric .v{font-size:28px;font-weight:500;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}
-.metric .c{color:#8A8A90;font-size:12px;margin-top:2px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0 20px}
+.metric{position:relative;background:#FFF;border:1px solid #E5E5EA;border-radius:16px;padding:16px 18px 14px;cursor:pointer;overflow:hidden;transition:border-color 150ms,box-shadow 150ms,transform 150ms}
+.metric::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.metric:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(0,0,0,.06);transform:translateY(-2px)}
+.metric:active{transform:translateY(0)}
+.metric .top{display:flex;align-items:center;justify-content:space-between}
+.metric .ico{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--accent)}
+.metric .ico svg{width:15px;height:15px}
+.metric .go{font-size:11px;color:#A0A0A6;transition:color 150ms}
+.metric:hover .go{color:var(--accent)}
+.metric .l{color:#6B6B70;font-size:12px;margin-top:10px}
+.metric .v{font-size:30px;font-weight:600;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.metric .c{color:#8A8A90;font-size:11px;margin-top:4px}
+@media(prefers-reduced-motion:reduce){.metric,.metric .go{transition:none}.metric:hover{transform:none}}
 .layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
 .main{display:flex;flex-direction:column;gap:20px;min-width:0}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
@@ -98,7 +107,7 @@ svg text{font-family:inherit}
         <div class="detail" id="detailBody"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="rankCard">
         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
           <h3>关注优先级排名</h3>
           <div><span id="selTip" class="cap"></span><span class="cap">前 12 家 · 点击看口径来源</span></div>
@@ -5159,6 +5168,18 @@ const D=RAW.map(r=>({
 const clamp=v=>Math.max(0,Math.min(100,v));
 const fmt=v=>(v===null||v===undefined||v==='')?'—':v;
 const riskColor=s=>s>=60?'#E24B4A':s>=35?'#EF9F27':'#9FE1CB';
+const IC={
+ org:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+ score:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
+ alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>',
+ money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></svg>'};
+const KPI=[
+ {c:'#378ADD',s:'#EAF2FC',i:IC.org,g:'看明细',t:'查看全部机构明细',a:"go('tbl')"},
+ {c:'#7F77DD',s:'#F0EFFB',i:IC.score,g:'看排名',t:'按关注分排序看排名',a:"jumpSort('score')"},
+ {c:'#E24B4A',s:'#FCECEC',i:IC.alert,g:'看名单',t:'查看优先关注机构名单',a:"jumpSort('score')"},
+ {c:'#1D9E75',s:'#E8F6F0',i:IC.money,g:'看敞口',t:'按不良余额排序',a:"jumpSort('bal')"}];
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});}
+function jumpSort(k){setF('sort',k);go('rankCard');}
 
 function compute(){
  const base=D.filter(d=>(S.region==='全部'||d.region===S.region)&&(S.tier==='全部'||d.tier===S.tier)&&(S.credit==='全部'||d.cred===S.credit)&&(!S.sel||d.org.includes(S.sel))&&(!S.exactOnly||d.cred==='高'));
@@ -5251,7 +5272,9 @@ function render(){
   ['平均关注分',String(avg),`P95 ${r.p95}%`,'含敞口与质量系数'],
   ['优先关注机构',String(hp),'≥60 分',`次优先 ${mp} 家`],
   ['不良余额合计',(r.totalBal/10000).toFixed(2)+'万亿','4类不良',`平均全行不良 ${ab}%`]
- ].map(k=>`<div class="metric"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="c">${k[2]} · ${k[3]}</div></div>`).join('');
+ ].map((k,i)=>`<div class="metric" style="--accent:${KPI[i].c};--soft:${KPI[i].s}" onclick="${KPI[i].a}" title="${KPI[i].t}">
+  <div class="top"><span class="ico">${KPI[i].i}</span><span class="go">${KPI[i].g} →</span></div>
+  <div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="c">${k[2]} · ${k[3]}</div></div>`).join('');
 
  hbar(document.getElementById('chartRank'),ranked.slice(0,12),{label:'org',value:'score',max:100,color:riskColor,height:420,onSelect:true,selected:S.sel});
  document.getElementById('selTip').textContent=S.sel?`已选 ${S.sel} · 点"关闭"取消`:'';
