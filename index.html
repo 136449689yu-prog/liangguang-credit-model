@@ -203,7 +203,7 @@ body{padding:0;background:#F7F7F9}
 
     <div class="main">
       <div class="card" id="detailCard" style="display:none;border-color:#185FA5" data-tab="source">
-        <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 id="detailTitle"></h3><button class="chip" onclick="sel('')">关闭 ×</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 id="detailTitle"></h3><button class="chip" onclick="closeDetail()">关闭 ×</button></div>
         <div class="detail" id="detailBody"></div>
       </div>
 
@@ -5296,12 +5296,20 @@ const KPI=[
 function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});}
 /* 高级版：标签切换 + 主题 */
 let CUR='overview';
-function switchTab(tab){
+let BACK_TAB='overview', BACK_SCROLL=0;
+function switchTab(tab,noScroll){
  CUR=tab;
  document.querySelectorAll('[data-tab]').forEach(el=>{el.style.display=el.dataset.tab===tab?'':'none';});
  document.querySelectorAll('[data-side]').forEach(el=>el.classList.toggle('on',el.dataset.side===tab));
  document.querySelectorAll('[data-nav]').forEach(el=>el.classList.toggle('on',el.dataset.nav===tab));
- window.scrollTo({top:0,behavior:'smooth'});
+ if(!noScroll)window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeDetail(){
+ S.sel='';
+ document.getElementById('searchInput').value='';
+ if(BACK_TAB&&BACK_TAB!==CUR)switchTab(BACK_TAB,true);
+ window.scrollTo({top:BACK_SCROLL,behavior:'smooth'});
+ render();
 }
 function setTheme(t){
  const dark=t==='dark';
@@ -5347,6 +5355,7 @@ function onSearch(q){
 }
 function pickSearch(i){
  const d=SEARCH_HITS[i]; if(!d)return;
+ if(CUR!=='detail'&&CUR!=='source'){BACK_TAB=CUR;BACK_SCROLL=window.scrollY;}
  S.sel=d.org;
  document.getElementById('searchInput').value=d.org;
  document.getElementById('searchList').classList.remove('show');
@@ -5566,7 +5575,13 @@ function buildFilters(){
 function setW(k,v){S.w[k]=Number(v);document.getElementById('wv_'+k).textContent=v+'%';document.getElementById('wsum').textContent=RF.reduce((s,f)=>s+S.w[f.k],0);render();}
 function setF(k,v){S[k]=v;buildFilters();render();}
 function tog(k,id){S[k]=!S[k];const e=document.getElementById(id);e.classList.toggle('on',S[k]);e.textContent=(S[k]?'✓ ':'')+e.textContent.replace(/^✓ /,'');render();}
-function sel(n){S.sel=n;if(n&&typeof CUR!=='undefined'&&CUR!=='source')switchTab('source');render();}
+function sel(n){
+ if(!n){closeDetail();return;}
+ if(CUR!=='source'){BACK_TAB=CUR;BACK_SCROLL=window.scrollY;}
+ S.sel=n;
+ if(CUR!=='source')switchTab('source');
+ render();
+}
 function reset(){document.getElementById('searchInput').value='';document.getElementById('searchList').classList.remove('show');Object.assign(S,{w:{...DW},region:'全部',tier:'全部',credit:'全部',sort:'score',sel:'',exactOnly:true,useExposure:true,useQuality:true});['tExp','tQual','tExact'].forEach((id,i)=>{const e=document.getElementById(id);e.classList.add('on');e.textContent='✓ '+e.textContent.replace(/^✓ /,'');});buildFilters();render();}
 buildFilters();render();
 </script>
