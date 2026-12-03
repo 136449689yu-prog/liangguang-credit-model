@@ -115,6 +115,19 @@ svg text{font-family:inherit}
         <div id="chartRank"></div>
       </div>
 
+      <div class="card" id="insightCard">
+        <h3>读数结论 · 随筛选自动更新</h3>
+        <div id="insight" style="margin-top:10px;font-size:14px;line-height:1.9;color:#3A3A38"></div>
+      </div>
+
+      <div class="card" id="concCard">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+          <h3>不良余额集中度 · 谁占了大部分敞口</h3>
+          <span class="cap">前 10 家 · 柱=余额 · 折线=累计占比</span>
+        </div>
+        <div id="chartConc"></div>
+      </div>
+
       <div class="row2">
         <div class="card"><h3>广东 vs 广西 · 分项不良率</h3><div id="chartRegion"></div></div>
         <div class="card"><h3>机构层级 · 平均全行不良</h3><div id="chartTier"></div></div>
@@ -5237,6 +5250,54 @@ function grouped(el,data,groups){
  el.innerHTML=s+'</svg>';
 }
 
+function pareto(el,items){
+ // items: [{name, val}] 已按 val 降序；柱=余额，折线=累计占比
+ const h=300,left=44,right=48,top=16,bot=64,pw=560,ph=h-top-bot;
+ const tot=items.reduce((s,x)=>s+x.val,0)||1;
+ const max=Math.max(1,...items.map(x=>x.val));
+ let cum=0; const pts=[];
+ let o=`<svg width="100%" height="${h}" viewBox="0 0 ${pw+left+right} ${h}" role="img" aria-label="不良余额集中度帕累托图">`;
+ [0,.5,1].forEach(t=>{
+  o+=`<line x1="${left}" x2="${left+pw}" y1="${top+t*ph}" y2="${top+t*ph}" stroke="#E5E5EA" stroke-dasharray="3 3"/>`;
+  o+=`<text x="${left-6}" y="${top+t*ph+3}" text-anchor="end" font-size="10" fill="#8A8A90">${Math.round(max*(1-t))}</text>`;
+  o+=`<text x="${left+pw+6}" y="${top+t*ph+3}" font-size="10" fill="#8A8A90">${Math.round((1-t)*100)}%</text>`;
+ });
+ const gw=pw/items.length,bw=Math.max(12,gw-10);
+ items.forEach((x,i)=>{
+  const bh=x.val/max*ph,cx=left+i*gw+gw/2;
+  o+=`<rect x="${cx-bw/2}" y="${top+ph-bh}" width="${bw}" height="${bh}" rx="3" fill="#378ADD"><title>${x.name}: ${x.val.toFixed(1)}亿元</title></rect>`;
+  cum+=x.val; pts.push([cx,top+ph-cum/tot*ph]);
+  o+=`<text x="${cx}" y="${h-8}" text-anchor="middle" font-size="10" fill="#6B6B70">${i+1}</text>`;
+ });
+ o+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#E24B4A" stroke-width="2"/>';
+ pts.forEach((pt,i)=>{o+=`<circle cx="${pt[0]}" cy="${pt[1]}" r="3" fill="#E24B4A"><title>累计 ${((i+1)/items.length*100).toFixed(0)}%家 · ${(items.slice(0,i+1).reduce((s,x)=>s+x.val,0)/tot*100).toFixed(1)}%余额</title></circle>`;});
+ o+='</svg>';
+ // 序号对照表：避免长机构名在X轴挤成一团
+ o+='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:2px 16px;margin-top:8px;font-size:11px;color:#6B6B70">';
+ cum=0;
+ items.forEach((x,i)=>{cum+=x.val;o+=`<div style="display:flex;justify-content:space-between;gap:8px"><span>${i+1}. ${x.name}</span><span style="font-variant-numeric:tabular-nums">${x.val.toFixed(0)}亿 / ${(cum/tot*100).toFixed(1)}%</span></div>`;});
+ o+='</div>';
+ el.innerHTML=o;
+}
+function renderInsight(rows){
+ const bal=rows.map(x=>({name:x.org,val:BC.reduce((s,[r,b])=>s+(x[b]||0),0)})).filter(x=>x.val>0).sort((a,b)=>b.val-a.val);
+ const tot=bal.reduce((s,x)=>s+x.val,0);
+ const el=document.getElementById('insight');
+ if(!bal.length||!tot){el.innerHTML='当前筛选下没有不良余额数据。';return;}
+ const top5=bal.slice(0,5),c5=top5.reduce((s,x)=>s+x.val,0)/tot*100;
+ const top1=bal[0];
+ const hi=rows.filter(x=>(x.score||0)>=60).length;
+ const hiShare=hi/rows.length*100;
+ const avgBank=rows.filter(x=>typeof x.bankRate==='number');
+ const ab=avgBank.length?avgBank.reduce((s,x)=>s+x.bankRate,0)/avgBank.length:0;
+ el.innerHTML=[
+  `<div><b style="color:#E24B4A">集中：</b>前 5 家占了 <b>${c5.toFixed(1)}%</b> 的不良余额（${(top5.reduce((s,x)=>s+x.val,0)/10000).toFixed(2)}万亿），最大一家是 <b>${top1.name}</b>（${top1.val.toFixed(0)}亿元）。</div>`,
+  `<div><b style="color:#EF9F27">关注：</b>${hi} 家进入优先关注（占纳入机构 ${hiShare.toFixed(0)}%），说明${hiShare>30?'面比较广，要按余额排先后':'范围集中，可逐个跟进'}。</div>`,
+  `<div><b style="color:#1D9E75">整体：</b>纳入机构平均全行不良 <b>${ab.toFixed(2)}%</b>；关注分是相对排序，不是监管评级。</div>`
+ ].join('');
+ return bal.slice(0,10);
+}
+
 function scatter(el,pts){
  const h=280,ph=h-40,pw=520,left=42;
  const mx=Math.max(1,...pts.map(p=>p.x)),my=Math.max(1,...pts.map(p=>p.y));
@@ -5300,6 +5361,9 @@ function render(){
  const srcs={};Object.values(DETAIL).forEach(o=>Object.values(o).forEach(it=>{const t=it['来源类型']||'未标注';srcs[t]=(srcs[t]||0)+1;}));
  const sd=Object.entries(srcs).map(([t,n])=>({k:t,n})).sort((a,b)=>b.n-a.n);
  hbar(document.getElementById('chartSource'),sd,{label:'k',value:'n',max:Math.max(...sd.map(x=>x.n)),color:'#378ADD',height:260});
+
+ const conc=renderInsight(rows);
+ if(conc) pareto(document.getElementById('chartConc'),conc);
 
  const heads=['机构','区域','关注分','敞口','质量','信贷规模','发卡量','信用卡率/额','消费贷率/额','经营贷率/额','个贷率/额','全行','精确','近似','可信度','口径'];
  let html='<thead><tr>'+heads.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>';
