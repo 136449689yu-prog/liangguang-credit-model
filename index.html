@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>两广机构信贷关注优先级模型</title>
 <style>
+/* BoardUI 语义令牌：图表走 chart-1~5 序列色，控件走 accent，风险走语义色 */
+:root{
+ --color-chart-1:#1D9E75; --color-chart-2:#9FE1CB; --color-chart-3:#EF9F27;
+ --color-chart-4:#E24B4A; --color-chart-5:#7F77DD;
+ --color-accent-500:#185FA5;
+ --color-risk-high:#E24B4A; --color-risk-mid:#EF9F27; --color-risk-low:#9FE1CB;
+ --color-text-primary:#2C2C2A; --color-text-secondary:#6B6B70; --color-text-tertiary:#8A8A90;
+ --color-bg-full:#F7F7F9; --color-bg-card:#FFF; --color-bg-tray:#F0F0EE;
+ --color-border:#E5E5EA; --color-separator:#F0F0F2;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#F7F7F9;color:#2C2C2A;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:32px 24px 48px}
 .wrap{max-width:1440px;margin:0 auto}
@@ -5163,12 +5173,14 @@ const DETAIL={
   }
  }
 };
+/* BoardUI chart-1~5 令牌（JS 侧，供 SVG 属性使用） */
+const CHART={c1:'#1D9E75',c2:'#9FE1CB',c3:'#EF9F27',c4:'#E24B4A',c5:'#7F77DD'};
 const RF=[
- {k:'creditRate',l:'信用卡不良',c:'#1D9E75'},
- {k:'consumeRate',l:'消费贷不良',c:'#9FE1CB'},
- {k:'bizRate',l:'经营贷不良',c:'#EF9F27'},
- {k:'personalRate',l:'个贷不良',c:'#E24B4A'},
- {k:'bankRate',l:'全行不良率',c:'#7F77DD'}];
+ {k:'creditRate',l:'信用卡不良',c:CHART.c1},
+ {k:'consumeRate',l:'消费贷不良',c:CHART.c2},
+ {k:'bizRate',l:'经营贷不良',c:CHART.c3},
+ {k:'personalRate',l:'个贷不良',c:CHART.c4},
+ {k:'bankRate',l:'全行不良率',c:CHART.c5}];
 const BC=[['creditRate','creditBal'],['consumeRate','consumeBal'],['bizRate','bizBal'],['personalRate','personalBal']];
 const DW={creditRate:20,consumeRate:20,bizRate:20,personalRate:25,bankRate:15};
 const REGIONS=['全部','广东','广西'];
@@ -5186,14 +5198,14 @@ const D=RAW.map(r=>({
  cred:r['数据可信度'],tip:r['口径提示']||''}));
 const clamp=v=>Math.max(0,Math.min(100,v));
 const fmt=v=>(v===null||v===undefined||v==='')?'—':v;
-const riskColor=s=>s>=60?'#E24B4A':s>=35?'#EF9F27':'#9FE1CB';
+const riskColor=s=>s>=60?CHART.c4:s>=35?CHART.c3:CHART.c2;
 const IC={
  org:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
  score:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>',
  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5M12 17h.01"/></svg>',
  money:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6M9 14h6"/></svg>'};
 const KPI=[
- {c:'#378ADD',s:'#EAF2FC',i:IC.org,g:'看明细',t:'查看全部机构明细',a:"go('tbl')"},
+ {c:'#1D9E75',s:'#E8F6F0',i:IC.org,g:'看明细',t:'查看全部机构明细',a:"go('tbl')"},
  {c:'#7F77DD',s:'#F0EFFB',i:IC.score,g:'看排名',t:'按关注分排序看排名',a:"jumpSort('score')"},
  {c:'#E24B4A',s:'#FCECEC',i:IC.alert,g:'看名单',t:'查看优先关注机构名单',a:"jumpSort('score')"},
  {c:'#1D9E75',s:'#E8F6F0',i:IC.money,g:'看敞口',t:'按不良余额排序',a:"jumpSort('bal')"}];
@@ -5274,13 +5286,13 @@ function pareto(el,items){
  const startX=left+(pw-gw*items.length)/2;
  items.forEach((x,i)=>{
   const bh=x.val/max*ph,cx=startX+i*gw+gw/2;
-  o+=`<rect class="gbar" x="${cx-bw/2}" y="${top+ph-bh}" width="${bw}" height="${bh}" rx="3" fill="#378ADD"><title>${x.name}: ${x.val.toFixed(1)}亿元</title></rect>`;
-  o+=`<text x="${cx}" y="${top+ph-bh-4}" text-anchor="middle" font-size="10" fill="#378ADD">${x.val.toFixed(0)}</text>`;
+  o+=`<rect class="gbar" x="${cx-bw/2}" y="${top+ph-bh}" width="${bw}" height="${bh}" rx="3" fill="${CHART.c1}"><title>${x.name}: ${x.val.toFixed(1)}亿元</title></rect>`;
+  o+=`<text x="${cx}" y="${top+ph-bh-4}" text-anchor="middle" font-size="10" fill="${CHART.c1}">${x.val.toFixed(0)}</text>`;
   cum+=x.val; pts.push([cx,top+ph-cum/tot*ph]);
   o+=`<text x="${cx}" y="${h-8}" text-anchor="middle" font-size="10" fill="#6B6B70">${i+1}</text>`;
  });
- o+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#E24B4A" stroke-width="2"/>';
- pts.forEach((pt,i)=>{o+=`<circle class="gbar" cx="${pt[0]}" cy="${pt[1]}" r="3" fill="#E24B4A"><title>累计 ${((i+1)/items.length*100).toFixed(0)}%家 · ${(items.slice(0,i+1).reduce((s,x)=>s+x.val,0)/tot*100).toFixed(1)}%余额</title></circle>`;});
+ o+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+CHART.c5+'" stroke-width="2"/>';
+ pts.forEach((pt,i)=>{o+=`<circle class="gbar" cx="${pt[0]}" cy="${pt[1]}" r="3" fill="${CHART.c5}"><title>累计 ${((i+1)/items.length*100).toFixed(0)}%家 · ${(items.slice(0,i+1).reduce((s,x)=>s+x.val,0)/tot*100).toFixed(1)}%余额</title></circle>`;});
  o+='</svg>';
  // 序号对照表：避免长机构名在X轴挤成一团
  o+='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:2px 16px;margin-top:8px;font-size:11px;color:#6B6B70">';
@@ -5301,7 +5313,7 @@ function renderInsight(rows){
  const avgBank=rows.filter(x=>typeof x.bankRate==='number');
  const ab=avgBank.length?avgBank.reduce((s,x)=>s+x.bankRate,0)/avgBank.length:0;
  el.innerHTML=[
-  `<div><b style="color:#378ADD">集中：</b>${bal.length<=5?`共 ${bal.length} 家，最大一家 <b>${top1.name}</b>（${top1.val.toFixed(0)}亿元）`:`前 5 家占了 <b>${c5.toFixed(1)}%</b> 的不良余额（${(top5.reduce((s,x)=>s+x.val,0)/10000).toFixed(2)}万亿），最大一家是 <b>${top1.name}</b>（${top1.val.toFixed(0)}亿元）`}。</div>`,
+  `<div><b style="color:#1D9E75">集中：</b>${bal.length<=5?`共 ${bal.length} 家，最大一家 <b>${top1.name}</b>（${top1.val.toFixed(0)}亿元）`:`前 5 家占了 <b>${c5.toFixed(1)}%</b> 的不良余额（${(top5.reduce((s,x)=>s+x.val,0)/10000).toFixed(2)}万亿），最大一家是 <b>${top1.name}</b>（${top1.val.toFixed(0)}亿元）`}。</div>`,
   `<div><b style="color:#E24B4A">关注：</b>${hi} 家进入优先关注（占纳入机构 ${hiShare.toFixed(0)}%），说明${hiShare>30?'面比较广，要按余额排先后':'范围集中，可逐个跟进'}。</div>`,
   `<div><b style="color:#6B6B70">整体：</b>纳入机构平均全行不良 <b>${ab.toFixed(2)}%</b>；关注分是相对排序，不是监管评级。</div>`
  ].join('');
@@ -5319,7 +5331,7 @@ function scatter(el,pts){
   s+=`<text x="${left+t*pw}" y="${h-12}" text-anchor="middle" font-size="10" fill="#8A8A90">${Math.round(mx*t)}</text>`;
  });
  pts.forEach(p=>{
-  s+=`<circle class="gbar" cx="${left+p.x/mx*pw}" cy="${12+ph-p.y/my*ph}" r="5" fill="${p.region==='广东'?'#1D9E75':'#9FE1CB'}" stroke="#FFF" stroke-width="1"><title>${p.name} ${p.x}亿元 / ${p.y}%</title></circle>`;
+  s+=`<circle class="gbar" cx="${left+p.x/mx*pw}" cy="${12+ph-p.y/my*ph}" r="5" fill="${p.region==='广东'?CHART.c1:CHART.c2}" stroke="#FFF" stroke-width="1"><title>${p.name} ${p.x}亿元 / ${p.y}%</title></circle>`;
  });
  el.innerHTML=s+'</svg>';
 }
@@ -5360,17 +5372,17 @@ function render(){
  const ts=[...new Set(D.map(d=>d.tier))].map(t=>{
   const rr=D.filter(d=>d.tier===t),v=rr.map(d=>d.bankRate).filter(x=>typeof x==='number');
   return {tier:t,avg:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)/100:0};}).sort((a,b)=>b.avg-a.avg);
- hbar(document.getElementById('chartTier'),ts,{label:'tier',value:'avg',max:3,color:'#1D9E75',height:260});
+ hbar(document.getElementById('chartTier'),ts,{label:'tier',value:'avg',max:3,color:CHART.c1,height:260});
 
  const pts=D.filter(d=>typeof d.scale==='number'&&typeof d.bankRate==='number'&&d.scale<5000).map(d=>({x:d.scale,y:d.bankRate,region:d.region,name:d.org}));
  scatter(document.getElementById('chartScatter'),pts);
 
  const units=[...new Set(D.map(d=>d.cardUnit).filter(Boolean))].map(u=>({u,n:D.filter(d=>d.cardUnit===u).length}));
- hbar(document.getElementById('chartCard'),units.map(u=>({k:u.u,n:u.n})),{label:'k',value:'n',max:Math.max(...units.map(u=>u.n)),color:'#7F77DD',height:260});
+ hbar(document.getElementById('chartCard'),units.map(u=>({k:u.u,n:u.n})),{label:'k',value:'n',max:Math.max(...units.map(u=>u.n)),color:CHART.c5,height:260});
 
  const srcs={};Object.values(DETAIL).forEach(o=>Object.values(o).forEach(it=>{const t=it['来源类型']||'未标注';srcs[t]=(srcs[t]||0)+1;}));
  const sd=Object.entries(srcs).map(([t,n])=>({k:t,n})).sort((a,b)=>b.n-a.n);
- hbar(document.getElementById('chartSource'),sd,{label:'k',value:'n',max:Math.max(...sd.map(x=>x.n)),color:'#378ADD',height:260});
+ hbar(document.getElementById('chartSource'),sd,{label:'k',value:'n',max:Math.max(...sd.map(x=>x.n)),color:CHART.c1,height:260});
 
  const conc=renderInsight(rows);
  if(conc) pareto(document.getElementById('chartConc'),conc);
