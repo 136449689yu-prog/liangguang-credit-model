@@ -43,8 +43,10 @@ h3{font-size:15px;font-weight:500}
 .main{display:flex;flex-direction:column;gap:20px;min-width:0}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
-.chip{border:1px solid #E5E5EA;border-radius:999px;padding:5px 12px;background:#FFF;font-size:12px;cursor:pointer;color:#6B6B70}
+.chip{border:1px solid #E5E5EA;border-radius:8px;padding:5px 11px;background:#F7F7F9;font-size:12px;cursor:pointer;color:#6B6B70;transition:background 120ms,border-color 120ms,color 120ms}
 .chip.on{background:#185FA5;border-color:#185FA5;color:#FFF}
+.chip:hover{border-color:#185FA5;color:#185FA5}
+.chip.on:hover{color:#FFF;background:#2C6CB5}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .bar{height:12px;border-radius:99px;background:#EFEFF2;overflow:hidden;display:flex;margin-top:14px}
 .bar i{display:block;height:100%}
@@ -218,17 +220,15 @@ body{padding:0;background:#F7F7F9}
         <div id="chartConc"></div>
       </div>
 
-      <div class="row2">
-        <div class="card" data-tab="overview"><h3>广东 vs 广西 · 分项不良率</h3><div class="cap" style="margin:4px 0 8px">每色=一类不良率 · 柱越高该类不良越重 · 鼠标悬停看数值</div><div id="chartRegion"></div></div>
-        <div class="card" data-tab="rank"><h3>机构层级 · 平均全行不良</h3><div class="cap" style="margin:4px 0 8px">每根=一类机构 · 条越长平均不良越高</div><div id="chartTier"></div></div>
-      </div>
+      <div class="card" data-tab="overview"><h3>广东 vs 广西 · 分项不良率</h3><div class="cap" style="margin:4px 0 8px">每色=一类不良率 · 柱越高该类不良越重 · 鼠标悬停看数值</div><div id="chartRegion"></div></div>
+
+      <div class="card" data-tab="rank"><h3>机构层级 · 平均全行不良</h3><div class="cap" style="margin:4px 0 8px">每根=一类机构 · 条越长平均不良越高</div><div id="chartTier"></div></div>
 
       <div class="card" data-tab="rank"><h3>信贷规模 × 全行不良率</h3><div class="cap" style="margin:4px 0 8px">每个点=一家机构 · 横轴规模、纵轴不良率 · 右上=又大又高</div><div id="chartScatter"></div></div>
 
-      <div class="row2">
-        <div class="card" data-tab="rank"><h3>发卡量口径分布 · 不可直接横比</h3><div class="cap" style="margin:4px 0 8px">每根=一种统计口径 · 口径不同不能横比</div><div id="chartCard"></div></div>
-        <div class="card" data-tab="source"><h3>数据来源分布 · 343 条口径</h3><div class="cap" style="margin:4px 0 8px">每根=一种来源类型 · 越长用得越多</div><div id="chartSource"></div></div>
-      </div>
+      <div class="card" data-tab="rank"><h3>发卡量口径分布 · 不可直接横比</h3><div class="cap" style="margin:4px 0 8px">每根=一种统计口径 · 口径不同不能横比</div><div id="chartCard"></div></div>
+
+      <div class="card" data-tab="source"><h3>数据来源分布 · 343 条口径</h3><div class="cap" style="margin:4px 0 8px">每根=一种来源类型 · 越长用得越多</div><div id="chartSource"></div></div>
 
       <div class="card" data-tab="detail">
         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
@@ -5302,7 +5302,22 @@ function setTheme(t){
  document.body.style.color=dark?'#E8E8EA':'#2C2C2A';
  // 卡片/侧栏/导航/内嵌区块跟着切
  const css=dark
-  ? '.card,.metric,.topnav,.sidebar,.detail div{background:#202024!important;border-color:#33333A!important}.cap,.muted,.l,.hbar-label{color:#9A9AA2!important}.v,.metric .v,.topnav .brand,h3{color:#E8E8EA!important}.note{background:#2A2A30!important;color:#9A9AA2!important}.hbar-track{background:#33333A!important}input[type=range]{accent-color:#6BA3DE!important}'
+  ? '.card,.metric,.topnav,.sidebar,.detail div{background:#202024!important;border-color:#33333A!important}'+
+    '.cap,.muted,.l,.hbar-label,.sec .lab{color:#9A9AA2!important}'+
+    '.v,.metric .v,.topnav .brand,h3,.hbar-value,.hbar-row:hover .hbar-label{color:#E8E8EA!important}'+
+    '.note{background:#2A2A30!important;color:#9A9AA2!important}'+
+    '.hbar-track,.hbar-row:hover{background:#33333A!important}'+
+    'input[type=range]{accent-color:#6BA3DE!important}'+
+    '.chip{background:#2A2A30!important;border-color:#3A3A42!important;color:#A8A8B0!important}'+
+    '.chip.on{background:#185FA5!important;border-color:#185FA5!important;color:#FFF!important}'+
+    '.chip:hover{color:#6BA3DE!important;border-color:#6BA3DE!important}.chip.on:hover{color:#FFF!important}'+
+    '.topnav .search,.topnav .iconbtn{background:#2A2A30!important;border-color:#3A3A42!important;color:#A8A8B0!important}'+
+    '.topnav .navlinks{color:#9A9AA2!important}.topnav .navlinks span.on{color:#6BA3DE!important;border-color:#6BA3DE!important}'+
+    '.sideitem{color:#8A8A92!important}.sideitem.on{background:#243A52!important;color:#6BA3DE!important}'+
+    '.sideitem:hover{background:#2A2A30!important;color:#E8E8EA!important}'+
+    'table th,table td{border-color:#33333A!important}'+
+    '.tip{background:#243A52!important;border-color:#35506E!important;color:#A8C4E0!important}'+
+    '.legend .lg i{opacity:.92}'
   : '';
  let st=document.getElementById('darkOverride');
  if(!st){st=document.createElement('style');st.id='darkOverride';document.head.appendChild(st);}
