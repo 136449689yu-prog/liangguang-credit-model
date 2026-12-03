@@ -65,7 +65,13 @@ svg text{font-family:inherit}
 .hbar-fill{display:block;height:100%;border-radius:4px;transition:filter 120ms}
 .hbar-row:hover .hbar-fill{filter:brightness(1.08)}
 .hbar-value{flex:0 0 46px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;color:#2C2C2A}
-@media(prefers-reduced-motion:reduce){.hbar-row,.hbar-fill{transition:none}}
+/* 图例 + 统一图表悬停反馈 */
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;font-size:11px;color:#6B6B70}
+.legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legend .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+.gbar{cursor:default;transition:opacity 120ms ease,filter 120ms ease}
+.gbar:hover{opacity:.72;filter:brightness(1.05)}
+@media(prefers-reduced-motion:reduce){.hbar-row,.hbar-fill,.gbar{transition:none}}
 </style>
 </head>
 <body>
@@ -129,15 +135,15 @@ svg text{font-family:inherit}
       </div>
 
       <div class="row2">
-        <div class="card"><h3>广东 vs 广西 · 分项不良率</h3><div id="chartRegion"></div></div>
-        <div class="card"><h3>机构层级 · 平均全行不良</h3><div id="chartTier"></div></div>
+        <div class="card"><h3>广东 vs 广西 · 分项不良率</h3><div class="cap" style="margin:4px 0 8px">每色=一类不良率 · 柱越高该类不良越重 · 鼠标悬停看数值</div><div id="chartRegion"></div></div>
+        <div class="card"><h3>机构层级 · 平均全行不良</h3><div class="cap" style="margin:4px 0 8px">每根=一类机构 · 条越长平均不良越高</div><div id="chartTier"></div></div>
       </div>
 
-      <div class="card"><h3>信贷规模 × 全行不良率</h3><div id="chartScatter"></div></div>
+      <div class="card"><h3>信贷规模 × 全行不良率</h3><div class="cap" style="margin:4px 0 8px">每个点=一家机构 · 横轴规模、纵轴不良率 · 右上=又大又高</div><div id="chartScatter"></div></div>
 
       <div class="row2">
-        <div class="card"><h3>发卡量口径分布 · 不可直接横比</h3><div id="chartCard"></div></div>
-        <div class="card"><h3>数据来源分布 · 343 条口径</h3><div id="chartSource"></div></div>
+        <div class="card"><h3>发卡量口径分布 · 不可直接横比</h3><div class="cap" style="margin:4px 0 8px">每根=一种统计口径 · 口径不同不能横比</div><div id="chartCard"></div></div>
+        <div class="card"><h3>数据来源分布 · 343 条口径</h3><div class="cap" style="margin:4px 0 8px">每根=一种来源类型 · 越长用得越多</div><div id="chartSource"></div></div>
       </div>
 
       <div class="card">
@@ -5235,7 +5241,8 @@ function grouped(el,data,groups){
  const h=260,ph=h-44,pw=420,left=34;
  const max=Math.max(1,...data.flatMap(d=>groups.map(g=>Number(d[g.l])||0)));
  const gw=pw/Math.max(data.length,1),bw=Math.max(10,(gw-16)/groups.length);
- let s=`<svg width="100%" height="${h}" viewBox="0 0 ${pw+left+20} ${h}">`;
+ let s='<div class="legend">'+groups.map(g=>`<span class="lg"><i style="background:${g.c}"></i>${g.l}</span>`).join('')+'</div>';
+ s+=`<svg width="100%" height="${h}" viewBox="0 0 ${pw+left+20} ${h}" role="img" aria-label="广东与广西分项不良率对比">`;
  [0,.5,1].forEach(t=>{
   s+=`<line x1="${left}" x2="${left+pw}" y1="${12+t*ph}" y2="${12+t*ph}" stroke="#E5E5EA" stroke-dasharray="3 3"/>`;
   s+=`<text x="${left-6}" y="${15+t*ph}" text-anchor="end" font-size="10" fill="#8A8A90">${(max*(1-t)).toFixed(1)}</text>`;
@@ -5243,7 +5250,7 @@ function grouped(el,data,groups){
  data.forEach((d,i)=>{
   groups.forEach((g,j)=>{
    const v=Number(d[g.l])||0,bh=Math.max(1,v/max*ph);
-   s+=`<rect x="${left+i*gw+8+j*bw}" y="${12+ph-bh}" width="${bw-2}" height="${bh}" rx="3" fill="${g.c}"/>`;
+   s+=`<rect class="gbar" x="${left+i*gw+8+j*bw}" y="${12+ph-bh}" width="${bw-2}" height="${bh}" rx="3" fill="${g.c}"><title>${d['区域']} · ${g.l}: ${v}%</title></rect>`;
   });
   s+=`<text x="${left+i*gw+gw/2}" y="${h-12}" text-anchor="middle" font-size="11" fill="#6B6B70">${d['区域']}</text>`;
  });
@@ -5266,12 +5273,12 @@ function pareto(el,items){
  const startX=left+(pw-gw*items.length)/2;
  items.forEach((x,i)=>{
   const bh=x.val/max*ph,cx=startX+i*gw+gw/2;
-  o+=`<rect x="${cx-bw/2}" y="${top+ph-bh}" width="${bw}" height="${bh}" rx="3" fill="#378ADD"><title>${x.name}: ${x.val.toFixed(1)}亿元</title></rect>`;
+  o+=`<rect class="gbar" x="${cx-bw/2}" y="${top+ph-bh}" width="${bw}" height="${bh}" rx="3" fill="#378ADD"><title>${x.name}: ${x.val.toFixed(1)}亿元</title></rect>`;
   cum+=x.val; pts.push([cx,top+ph-cum/tot*ph]);
   o+=`<text x="${cx}" y="${h-8}" text-anchor="middle" font-size="10" fill="#6B6B70">${i+1}</text>`;
  });
  o+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#E24B4A" stroke-width="2"/>';
- pts.forEach((pt,i)=>{o+=`<circle cx="${pt[0]}" cy="${pt[1]}" r="3" fill="#E24B4A"><title>累计 ${((i+1)/items.length*100).toFixed(0)}%家 · ${(items.slice(0,i+1).reduce((s,x)=>s+x.val,0)/tot*100).toFixed(1)}%余额</title></circle>`;});
+ pts.forEach((pt,i)=>{o+=`<circle class="gbar" cx="${pt[0]}" cy="${pt[1]}" r="3" fill="#E24B4A"><title>累计 ${((i+1)/items.length*100).toFixed(0)}%家 · ${(items.slice(0,i+1).reduce((s,x)=>s+x.val,0)/tot*100).toFixed(1)}%余额</title></circle>`;});
  o+='</svg>';
  // 序号对照表：避免长机构名在X轴挤成一团
  o+='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:2px 16px;margin-top:8px;font-size:11px;color:#6B6B70">';
@@ -5310,7 +5317,7 @@ function scatter(el,pts){
   s+=`<text x="${left+t*pw}" y="${h-12}" text-anchor="middle" font-size="10" fill="#8A8A90">${Math.round(mx*t)}</text>`;
  });
  pts.forEach(p=>{
-  s+=`<circle cx="${left+p.x/mx*pw}" cy="${12+ph-p.y/my*ph}" r="5" fill="${p.region==='广东'?'#1D9E75':'#9FE1CB'}" stroke="#FFF" stroke-width="1"><title>${p.name} ${p.x}亿元 / ${p.y}%</title></circle>`;
+  s+=`<circle class="gbar" cx="${left+p.x/mx*pw}" cy="${12+ph-p.y/my*ph}" r="5" fill="${p.region==='广东'?'#1D9E75':'#9FE1CB'}" stroke="#FFF" stroke-width="1"><title>${p.name} ${p.x}亿元 / ${p.y}%</title></circle>`;
  });
  el.innerHTML=s+'</svg>';
 }
