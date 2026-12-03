@@ -75,6 +75,43 @@ svg text{font-family:inherit}
 .hbar-fill{display:block;height:100%;border-radius:4px;transition:filter 120ms}
 .hbar-row:hover .hbar-fill{filter:brightness(1.08)}
 .hbar-value{flex:0 0 46px;text-align:right;font-size:11px;font-variant-numeric:tabular-nums;color:#2C2C2A}
+/* ===== 高级版：顶部导航 + 侧边菜单 + 标签页 ===== */
+:root{
+ --nav-h:56px; --side-w:64px;
+ --chart-multi-1:#1D9E75; --chart-multi-2:#7F77DD; --chart-multi-3:#EF9F27;
+ --chart-multi-4:#E24B4A; --chart-multi-5:#378ADD; --chart-multi-6:#D946A8;
+}
+body{padding:0;background:#F7F7F9}
+.topnav{position:sticky;top:0;z-index:50;height:var(--nav-h);background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid #E5E5EA;display:flex;align-items:center;padding:0 24px;gap:32px}
+.topnav .brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;color:#2C2C2A;white-space:nowrap}
+.topnav .brand .mark{width:28px;height:28px;border-radius:8px;background:#185FA5;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+.topnav .navlinks{display:flex;gap:22px;font-size:13px;color:#6B6B70;flex:1}
+.topnav .navlinks span{padding:6px 2px;cursor:pointer;border-bottom:2px solid transparent;transition:color 150ms,border-color 150ms}
+.topnav .navlinks span:hover{color:#2C2C2A}
+.topnav .navlinks span.on{color:#185FA5;border-color:#185FA5;font-weight:500}
+.topnav .tools{display:flex;align-items:center;gap:10px}
+.topnav .search{border:1px solid #E5E5EA;background:#FFF;border-radius:9px;padding:6px 12px;font-size:12px;color:#8A8A90;display:flex;align-items:center;gap:8px;min-width:150px}
+.topnav .iconbtn{width:32px;height:32px;border:1px solid #E5E5EA;background:#FFF;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#6B6B70;transition:border-color 150ms,background 150ms}
+.topnav .iconbtn:hover{border-color:#185FA5;background:#F7FAFE}
+.appbody{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:calc(100vh - var(--nav-h))}
+.sidebar{position:sticky;top:var(--nav-h);height:calc(100vh - var(--nav-h));background:#FFF;border-right:1px solid #E5E5EA;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px}
+.sideitem{width:48px;height:48px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:#8A8A90;transition:background 150ms,color 150ms;position:relative}
+.sideitem svg{width:19px;height:19px}
+.sideitem span{font-size:9px;line-height:1}
+.sideitem:hover{background:#F4F4F2;color:#2C2C2A}
+.sideitem.on{background:#EAF2FC;color:#185FA5}
+.sideitem.on::before{content:"";position:absolute;left:-8px;top:12px;bottom:12px;width:3px;background:#185FA5;border-radius:0 3px 3px 0}
+.sidebar .spacer{flex:1}
+.content{padding:22px 26px 40px;min-width:0}
+.tab-page{display:none}
+.tab-page.on{display:block}
+.tip{background:linear-gradient(90deg,#EAF2FC,#F7FAFE);border:1px solid #D6E6F7;border-radius:12px;padding:10px 14px;font-size:12px;color:#3A5A78;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:1100px){.grid3{grid-template-columns:repeat(2,1fr)}.topnav .navlinks{display:none}}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}.appbody{grid-template-columns:52px minmax(0,1fr)}.content{padding:16px}}
+@media(prefers-reduced-motion:reduce){.sideitem,.topnav .navlinks span,.topnav .iconbtn{transition:none}}
+
 /* 图例 + 统一图表悬停反馈 */
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;font-size:11px;color:#6B6B70}
 .legend .lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
@@ -85,13 +122,50 @@ svg text{font-family:inherit}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="head">
-    <div><h1>两广机构信贷关注优先级模型</h1><div class="sub">全字段版 · 49 家机构 × 7 指标 × 343 条口径来源</div></div>
+
+<nav class="topnav">
+  <div class="brand"><span class="mark">◈</span>两广信贷 · 关注模型</div>
+  <div class="navlinks">
+    <span class="on" data-nav="overview">总览</span>
+    <span data-nav="rank">排名分析</span>
+    <span data-nav="detail">机构明细</span>
+    <span data-nav="source">口径来源</span>
+  </div>
+  <div class="tools">
+    <div class="search">⌕ 搜索机构</div>
+    <div class="iconbtn" title="浅色模式" onclick="setTheme('light')">☀</div>
+    <div class="iconbtn" title="深色模式" onclick="setTheme('dark')">☾</div>
     <button class="chip" onclick="reset()">恢复默认</button>
   </div>
+</nav>
 
-  <div class="card">
+<div class="appbody">
+  <aside class="sidebar">
+    <div class="sideitem on" data-side="overview" onclick="switchTab('overview')" title="总览">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>总览</span>
+    </div>
+    <div class="sideitem" data-side="rank" onclick="switchTab('rank')" title="排名分析">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>排名</span>
+    </div>
+    <div class="sideitem" data-side="detail" onclick="switchTab('detail')" title="机构明细">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg><span>明细</span>
+    </div>
+    <div class="sideitem" data-side="source" onclick="switchTab('source')" title="口径来源">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>口径</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="sideitem" title="设置" onclick="reset()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>重置</span>
+    </div>
+  </aside>
+
+  <main class="content">
+<div class="wrap">
+  <div class="head" data-tab="overview">
+    <div><h1>两广机构信贷关注优先级模型</h1><div class="sub">全字段版 · 49 家机构 × 7 指标 × 343 条口径来源</div></div>
+  </div>
+
+  <div class="card" data-tab="overview">
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px">
       <div><div class="cap">关注分层 · 当前筛选</div><div style="font-size:20px;margin-top:4px"><b id="hpN">0</b> <span class="cap">家需优先关注 / <span id="totN">0</span> 家纳入</span></div></div>
       <div class="cap">关注分 = 不良率分 × 敞口系数 × 数据质量系数</div>
@@ -100,7 +174,7 @@ svg text{font-family:inherit}
     <div style="display:flex;gap:20px;color:#6B6B70;font-size:12px;margin-top:8px"><span>优先 <b id="hpL">0</b></span><span>次优先 <b id="mpL">0</b></span><span>其余 <b id="lpL">0</b></span></div>
   </div>
 
-  <div class="kpis" id="kpis"></div>
+  <div class="kpis" id="kpis" data-tab="overview"></div>
 
   <div class="layout">
     <aside class="card">
@@ -118,12 +192,12 @@ svg text{font-family:inherit}
     </aside>
 
     <div class="main">
-      <div class="card" id="detailCard" style="display:none;border-color:#185FA5">
+      <div class="card" id="detailCard" style="display:none;border-color:#185FA5" data-tab="source">
         <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 id="detailTitle"></h3><button class="chip" onclick="sel('')">关闭 ×</button></div>
         <div class="detail" id="detailBody"></div>
       </div>
 
-      <div class="card" id="rankCard">
+      <div class="card" id="rankCard" data-tab="overview">
         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
           <h3>关注优先级排名</h3>
           <div><span id="selTip" class="cap"></span><span class="cap">前 12 家 · 点击看口径来源</span></div>
@@ -131,12 +205,12 @@ svg text{font-family:inherit}
         <div id="chartRank"></div>
       </div>
 
-      <div class="card" id="insightCard">
+      <div class="card" id="insightCard" data-tab="overview">
         <h3>读数结论 · 随筛选自动更新</h3>
         <div id="insight" style="margin-top:10px;font-size:14px;line-height:1.9;color:#3A3A38"></div>
       </div>
 
-      <div class="card" id="concCard">
+      <div class="card" id="concCard" data-tab="overview">
         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
           <h3>不良余额集中度 · 谁占了大部分敞口</h3>
           <span class="cap">前 10 家 · 柱=余额 · 折线=累计占比</span>
@@ -145,18 +219,18 @@ svg text{font-family:inherit}
       </div>
 
       <div class="row2">
-        <div class="card"><h3>广东 vs 广西 · 分项不良率</h3><div class="cap" style="margin:4px 0 8px">每色=一类不良率 · 柱越高该类不良越重 · 鼠标悬停看数值</div><div id="chartRegion"></div></div>
-        <div class="card"><h3>机构层级 · 平均全行不良</h3><div class="cap" style="margin:4px 0 8px">每根=一类机构 · 条越长平均不良越高</div><div id="chartTier"></div></div>
+        <div class="card" data-tab="overview"><h3>广东 vs 广西 · 分项不良率</h3><div class="cap" style="margin:4px 0 8px">每色=一类不良率 · 柱越高该类不良越重 · 鼠标悬停看数值</div><div id="chartRegion"></div></div>
+        <div class="card" data-tab="rank"><h3>机构层级 · 平均全行不良</h3><div class="cap" style="margin:4px 0 8px">每根=一类机构 · 条越长平均不良越高</div><div id="chartTier"></div></div>
       </div>
 
-      <div class="card"><h3>信贷规模 × 全行不良率</h3><div class="cap" style="margin:4px 0 8px">每个点=一家机构 · 横轴规模、纵轴不良率 · 右上=又大又高</div><div id="chartScatter"></div></div>
+      <div class="card" data-tab="rank"><h3>信贷规模 × 全行不良率</h3><div class="cap" style="margin:4px 0 8px">每个点=一家机构 · 横轴规模、纵轴不良率 · 右上=又大又高</div><div id="chartScatter"></div></div>
 
       <div class="row2">
-        <div class="card"><h3>发卡量口径分布 · 不可直接横比</h3><div class="cap" style="margin:4px 0 8px">每根=一种统计口径 · 口径不同不能横比</div><div id="chartCard"></div></div>
-        <div class="card"><h3>数据来源分布 · 343 条口径</h3><div class="cap" style="margin:4px 0 8px">每根=一种来源类型 · 越长用得越多</div><div id="chartSource"></div></div>
+        <div class="card" data-tab="rank"><h3>发卡量口径分布 · 不可直接横比</h3><div class="cap" style="margin:4px 0 8px">每根=一种统计口径 · 口径不同不能横比</div><div id="chartCard"></div></div>
+        <div class="card" data-tab="source"><h3>数据来源分布 · 343 条口径</h3><div class="cap" style="margin:4px 0 8px">每根=一种来源类型 · 越长用得越多</div><div id="chartSource"></div></div>
       </div>
 
-      <div class="card">
+      <div class="card" data-tab="detail">
         <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
           <h3>机构明细 · 全字段</h3>
           <div class="chips" id="sorts"></div>
@@ -164,10 +238,12 @@ svg text{font-family:inherit}
         <div class="scroll"><table id="tbl"></table></div>
       </div>
 
-      <div class="card"><h3>口径红线 · 来自 343 条来源明细</h3><ul id="redlines"></ul></div>
+      <div class="card" data-tab="source"><h3>口径红线 · 来自 343 条来源明细</h3><ul id="redlines"></ul></div>
     </div>
   </div>
   <div class="cap" style="margin-top:20px;text-align:center">数据来自公开年报、公告与评级报告 · 关注分为模型相对评分，非监管评级</div>
+</div>
+  </main>
 </div>
 
 <script>
@@ -5210,6 +5286,31 @@ const KPI=[
  {c:'#E24B4A',s:'#FCECEC',i:IC.alert,g:'看名单',t:'查看优先关注机构名单',a:"jumpSort('score')"},
  {c:'#1D9E75',s:'#E8F6F0',i:IC.money,g:'看敞口',t:'按不良余额排序',a:"jumpSort('bal')"}];
 function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});}
+/* 高级版：标签切换 + 主题 */
+let CUR='overview';
+function switchTab(tab){
+ CUR=tab;
+ document.querySelectorAll('[data-tab]').forEach(el=>{el.style.display=el.dataset.tab===tab?'':'none';});
+ document.querySelectorAll('[data-side]').forEach(el=>el.classList.toggle('on',el.dataset.side===tab));
+ document.querySelectorAll('[data-nav]').forEach(el=>el.classList.toggle('on',el.dataset.nav===tab));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function setTheme(t){
+ const dark=t==='dark';
+ document.documentElement.classList.toggle('dark',dark);
+ document.body.style.background=dark?'#17171A':'#F7F7F9';
+ document.body.style.color=dark?'#E8E8EA':'#2C2C2A';
+ // 卡片/侧栏/导航/内嵌区块跟着切
+ const css=dark
+  ? '.card,.metric,.topnav,.sidebar,.detail div{background:#202024!important;border-color:#33333A!important}.cap,.muted,.l,.hbar-label{color:#9A9AA2!important}.v,.metric .v,.topnav .brand,h3{color:#E8E8EA!important}.note{background:#2A2A30!important;color:#9A9AA2!important}.hbar-track{background:#33333A!important}input[type=range]{accent-color:#6BA3DE!important}'
+  : '';
+ let st=document.getElementById('darkOverride');
+ if(!st){st=document.createElement('style');st.id='darkOverride';document.head.appendChild(st);}
+ st.textContent=css;
+ render();
+}
+document.querySelectorAll('[data-nav]').forEach(el=>el.addEventListener('click',()=>switchTab(el.dataset.nav)));
+switchTab('overview');
 function jumpSort(k){setF('sort',k);go('rankCard');}
 
 function compute(){
